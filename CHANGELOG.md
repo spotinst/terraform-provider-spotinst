@@ -1,5 +1,10 @@
 ## Unreleased
 
+## 1.244.0 (December, 2 2026)
+ENHANCEMENTS:
+* resource/spotinst_ocean_aks_np: Added support for `dynamic_volume_size` object.
+* resource/spotinst_ocean_aks_np_virtual_node_group: Added support for `dynamic_volume_size` object.
+
 ## 1.243.0 (November, 27 2026)
 ENHANCEMENTS:
 * resource/spotinst_ocean_aks_np: Added support for `orientation` field.

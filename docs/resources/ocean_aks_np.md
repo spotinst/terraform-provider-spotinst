@@ -157,6 +157,13 @@ resource "spotinst_ocean_aks_np" "example" {
   encryption_at_host    = true
   os_disk_size_gb       = 30
   os_disk_type          = "Managed"
+
+  dynamic_volume_size {
+    base_size              = 50
+    resource               = "CPU"
+    size_per_resource_unit = 20
+  }
+  
   os_type               = "Windows"
   os_sku                = "Windows2022"
   kubernetes_version    = "1.26"
@@ -327,6 +334,10 @@ The following arguments are supported:
 * `max_pods_per_node` - (Optional) The maximum number of pods per node in the node pools.
 * `os_disk_size_gb` - (Optional) The size of the OS disk in GB.
 * `os_disk_type` - (Optional, Enum:`"Managed" ,"Ephemeral"`) The type of the OS disk.
+* `dynamic_volume_size` - (Optional) Set dynamic volume size properties. When using this object, you cannot use `os_disk_size_gb`. You must use one or the other.
+  * `base_size` - (Required) Initial size per volume (in GB). Must be `>= 1`.
+  * `resource` - (Required) Resource used to calculate the volume size. Valid value: `"CPU"`.
+  * `size_per_resource_unit` - (Required) Additional size per resource unit (in GB). Must be `>= 1`. For example: if `base_size` = 50, `size_per_resource_unit` = 20, and an instance with 2 CPU is launched, its disk size will be 90 GB.
 * `os_type` - (Optional, Enum:`"Linux","Windows"`) The OS type of the OS disk. Can't be modified once set.
 * `os_sku` - (Optional, Enum: `"Ubuntu", "Windows2019", "Windows2022", "AzureLinux", "CBLMariner"`) The OS SKU of the OS type. Must correlate with the os type.
 * `pod_subnet_ids` - (Optional) The IDs of subnets in an existing VNet into which to assign pods in the cluster (requires azure network-plugin).
