@@ -600,6 +600,147 @@ local_dns_profile {
 
 //endregion
 
+// region Ocean AKS : DynamicVolumeSize
+func createOceanAKSNPDynamicVolumeSizeTerraform(clusterName, controllerClusterID, osDiskSize, dynamicVolumeSize string) string {
+	template := `provider "azure" {
+	token   = "fake"
+	account = "fake"
+	}
+	`
+	template += fmt.Sprintf(testDynamicVolumeSizeOceanAKSNPConfig_Base,
+		clusterName,
+		"azure",
+		controllerClusterID,
+		osDiskSize,
+		dynamicVolumeSize,
+	)
+
+	log.Printf("Terraform [%v] template:\n%v", clusterName, template)
+	return template
+}
+
+func TestAccSpotinstOceanAKSNP_DynamicVolumeSize(t *testing.T) {
+	clusterName := "Terraform-Test-AKS-2-0-Cluster"
+	controllerClusterID := "terraform-aks-2-0-cluster"
+	resourceName := createOceanAKSNPResourceName(clusterName)
+
+	var cluster azure_np.Cluster
+	resource.Test(t, resource.TestCase{
+		PreCheck:     func() { testAccPreCheck(t, "azure") },
+		Providers:    TestAccProviders,
+		CheckDestroy: testOceanAKSNPDestroy,
+
+		Steps: []resource.TestStep{
+			{
+				// Pre-setup: no os_disk_size_gb, no dynamic_volume_size
+				Config: createOceanAKSNPDynamicVolumeSizeTerraform(clusterName, controllerClusterID, "", ""),
+				//ExpectNonEmptyPlan: true,
+				Check: resource.ComposeTestCheckFunc(
+					testCheckOceanAKSNPExists(&cluster, resourceName),
+					testCheckOceanAKSNPAttributes(&cluster, clusterName),
+				),
+			},
+			{
+				// Create dynamic_volume_size
+				Config: createOceanAKSNPDynamicVolumeSizeTerraform(clusterName, controllerClusterID, "", testDynamicVolumeSizeOceanAKSNPConfig_Create),
+				//ExpectNonEmptyPlan: true,
+				Check: resource.ComposeTestCheckFunc(
+					testCheckOceanAKSNPExists(&cluster, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.base_size", "50"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.resource", "CPU"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.size_per_resource_unit", "1"),
+				),
+			},
+			{
+				// Update dynamic_volume_size
+				Config: createOceanAKSNPDynamicVolumeSizeTerraform(clusterName, controllerClusterID, "", testDynamicVolumeSizeOceanAKSNPConfig_Update),
+				//ExpectNonEmptyPlan: true,
+				Check: resource.ComposeTestCheckFunc(
+					testCheckOceanAKSNPExists(&cluster, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.base_size", "70"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.resource", "CPU"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.size_per_resource_unit", "2"),
+				),
+			},
+			{
+				// Post-setup: remove dynamic_volume_size, restore os_disk_size_gb
+				Config: createOceanAKSNPDynamicVolumeSizeTerraform(clusterName, controllerClusterID, testDynamicVolumeSizeOceanAKSNPConfig_OSDiskSize, ""),
+				//ExpectNonEmptyPlan: true,
+				Check: resource.ComposeTestCheckFunc(
+					testCheckOceanAKSNPExists(&cluster, resourceName),
+					testCheckOceanAKSNPAttributes(&cluster, clusterName),
+					resource.TestCheckResourceAttr(resourceName, "os_disk_size_gb", "32"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+const testDynamicVolumeSizeOceanAKSNPConfig_Base = `
+resource "` + string(commons.OceanAKSNPResourceName) + `" "%v" {
+  provider              = "%v"
+  name                  = "Terraform-Test-AKS-2-0-Cluster"
+  controller_cluster_id = "%v"
+
+  aks_cluster_name                       = "Terraform-Test-AKS-2-0-Do-Not-Delete"
+  aks_resource_group_name                = "AutomationResourceGroup"
+  aks_region                             = "eastus"
+  aks_infrastructure_resource_group_name = "MC_AutomationResourceGroup_Terraform-Test-AKS-2-0-Do-Not-Delete_eastus"
+
+  min_count = 1
+  max_count = 100
+
+  max_pods_per_node     = 30
+  enable_node_public_ip = true
+  encryption_at_host    = true
+  os_disk_type          = "Managed"
+  os_type               = "Linux"
+  os_sku                = "Ubuntu"
+  kubernetes_version    = "1.34"
+
+  spot_percentage            = 50
+  fallback_to_ondemand       = false
+  draining_timeout           = 300
+  should_utilize_commitments = false
+  orientation                = "cost"
+
+  availability_zones = [
+    "1",
+    "2"
+  ]
+
+  preferred_vm_sizes = ["Standard_D4s_v3", "Standard_D8s_v3"]
+
+%v
+%v
+}
+`
+
+const testDynamicVolumeSizeOceanAKSNPConfig_OSDiskSize = `
+  os_disk_size_gb = 32
+`
+
+const testDynamicVolumeSizeOceanAKSNPConfig_Create = `
+  dynamic_volume_size {
+    base_size              = 50
+    resource               = "CPU"
+    size_per_resource_unit = 1
+  }
+`
+
+const testDynamicVolumeSizeOceanAKSNPConfig_Update = `
+  dynamic_volume_size {
+    base_size              = 70
+    resource               = "CPU"
+    size_per_resource_unit = 2
+  }
+`
+
+//endregion
+
 // region Ocean AKS : AutoScaler
 func TestAccSpotinstOceanAKSNP_AutoScaler(t *testing.T) {
 	clusterName := "Terraform-Test-AKS-2-0-Cluster"
