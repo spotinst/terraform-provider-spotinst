@@ -215,10 +215,10 @@ The following arguments are supported:
 * `max_pods_per_node` - (Optional) The maximum number of pods per node in the node pools.
 * `os_disk_size_gb` - (Optional) The size of the OS disk in GB.
 * `os_disk_type` - (Optional, Enum:`"Managed" ,"Ephemeral"`) The type of the OS disk.
-* `dynamic_volume_size` - (Optional) Set dynamic volume size properties. When using this object, you cannot use `os_disk_size_gb`. You must use one or the other.
-  * `base_size` - (Required) Initial size per volume (in GB). Must be `>= 1`.
-  * `resource` - (Required) Resource used to calculate the volume size. Valid value: `"CPU"`.
-  * `size_per_resource_unit` - (Required) Additional size per resource unit (in GB). Must be `>= 1`. For example: if `base_size` = 50, `size_per_resource_unit` = 20, and an instance with 2 CPU is launched, its disk size will be 90 GB.
+* `dynamic_volume_size` - (Optional) Set OS disk size dynamically based on VM vCPU count using `baseSize + vCPU * sizePerResourceUnit`. Requires `osDiskType: Managed`; use instead of `osDiskSizeGB`. The resolved OS disk size cannot exceed 2048 GB.
+  * `base_size` - (Required) Initial OS disk size in GB. Must meet the minimum for the selected OS type: `32` GB for Linux or `128` GB for Windows. Must be `>= 1`.
+  * `resource` - (Required) The resource used to calculate additional OS disk size. Allowed `"CPU"`.
+  * `size_per_resource_unit` - (Required) Additional OS disk size in GB per vCPU. For example, with baseSize=50 and sizePerResourceUnit=20, a 2-vCPU VM gets a 90 GB OS disk. Must be `>= 1`.
 * `os_type` - (Optional) The OS type of the OS disk. Can't be modified once set.
 * `os_sku` - (Optional, Enum: `"Ubuntu", "Windows2019", "Windows2022", "AzureLinux", "CBLMariner"`) The OS SKU of the OS type. Must correlate with the os type.
 * `kubernetes_version` - (Optional) The desired Kubernetes version of the launched nodes. In case the value is null, the Kubernetes version of the control plane is used.
