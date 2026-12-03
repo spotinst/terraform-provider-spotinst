@@ -19,6 +19,13 @@ const (
 )
 
 const (
+	DynamicVolumeSize   commons.FieldName = "dynamic_volume_size"
+	BaseSize            commons.FieldName = "base_size"
+	Resource            commons.FieldName = "resource"
+	SizePerResourceUnit commons.FieldName = "size_per_resource_unit"
+)
+
+const (
 	LocalDnsProfile             commons.FieldName = "local_dns_profile"
 	Mode                        commons.FieldName = "mode"
 	VnetDNSOverrides            commons.FieldName = "vnet_dns_overrides"

@@ -428,6 +428,71 @@ func Setup(fieldsMap map[commons.FieldName]*commons.GenericField) {
 		nil,
 	)
 
+	fieldsMap[DynamicVolumeSize] = commons.NewGenericField(
+		commons.OceanAKSNPVirtualNodeGroupNodePoolProperties,
+		DynamicVolumeSize,
+		&schema.Schema{
+			Type:     schema.TypeList,
+			Optional: true,
+			MaxItems: 1,
+			Elem: &schema.Resource{
+				Schema: map[string]*schema.Schema{
+					string(BaseSize): {
+						Type:     schema.TypeInt,
+						Required: true,
+					},
+					string(Resource): {
+						Type:     schema.TypeString,
+						Required: true,
+					},
+					string(SizePerResourceUnit): {
+						Type:     schema.TypeInt,
+						Required: true,
+					},
+				},
+			},
+		},
+		func(resourceObject interface{}, resourceData *schema.ResourceData, meta interface{}) error {
+			vngWrapper := resourceObject.(*commons.VirtualNodeGroupAKSNPWrapper)
+			virtualNodeGroup := vngWrapper.GetVirtualNodeGroup()
+			var result []interface{}
+			if virtualNodeGroup != nil && virtualNodeGroup.NodePoolProperties != nil {
+				result = flattenDynamicVolumeSize(virtualNodeGroup.NodePoolProperties.DynamicVolumeSize)
+			}
+			if err := resourceData.Set(string(DynamicVolumeSize), result); err != nil {
+				return fmt.Errorf(string(commons.FailureFieldReadPattern), string(DynamicVolumeSize), err)
+			}
+			return nil
+		},
+		func(resourceObject interface{}, resourceData *schema.ResourceData, meta interface{}) error {
+			vngWrapper := resourceObject.(*commons.VirtualNodeGroupAKSNPWrapper)
+			virtualNodeGroup := vngWrapper.GetVirtualNodeGroup()
+			if v, ok := resourceData.GetOk(string(DynamicVolumeSize)); ok {
+				dynamicVolumeSize, err := expandDynamicVolumeSize(v)
+				if err != nil {
+					return err
+				}
+				virtualNodeGroup.NodePoolProperties.SetDynamicVolumeSize(dynamicVolumeSize)
+			}
+			return nil
+		},
+		func(resourceObject interface{}, resourceData *schema.ResourceData, meta interface{}) error {
+			vngWrapper := resourceObject.(*commons.VirtualNodeGroupAKSNPWrapper)
+			virtualNodeGroup := vngWrapper.GetVirtualNodeGroup()
+			var dynamicVolumeSize *azure_np.DynamicVolumeSize
+			if v, ok := resourceData.GetOk(string(DynamicVolumeSize)); ok {
+				var err error
+				dynamicVolumeSize, err = expandDynamicVolumeSize(v)
+				if err != nil {
+					return err
+				}
+			}
+			virtualNodeGroup.NodePoolProperties.SetDynamicVolumeSize(dynamicVolumeSize)
+			return nil
+		},
+		nil,
+	)
+
 	fieldsMap[LinuxOSConfig] = commons.NewGenericField(
 		commons.OceanAKSNPProperties,
 		LinuxOSConfig,
@@ -567,6 +632,61 @@ func Setup(fieldsMap map[commons.FieldName]*commons.GenericField) {
 		},
 		nil,
 	)
+}
+
+func expandDynamicVolumeSize(data interface{}) (*azure_np.DynamicVolumeSize, error) {
+	var dynamicVolumeSize *azure_np.DynamicVolumeSize
+	list := data.([]interface{})
+
+	for _, v := range list {
+		attr, ok := v.(map[string]interface{})
+		if !ok {
+			continue
+		}
+
+		d := &azure_np.DynamicVolumeSize{}
+
+		if v, ok := attr[string(BaseSize)].(int); ok {
+			d.SetBaseSize(spotinst.Int(v))
+		}
+
+		if v, ok := attr[string(Resource)].(string); ok && v != "" {
+			d.SetResource(spotinst.String(v))
+		}
+
+		if v, ok := attr[string(SizePerResourceUnit)].(int); ok {
+			d.SetSizePerResourceUnit(spotinst.Int(v))
+		}
+
+		dynamicVolumeSize = d
+	}
+
+	return dynamicVolumeSize, nil
+}
+
+func flattenDynamicVolumeSize(dynamicVolumeSize *azure_np.DynamicVolumeSize) []interface{} {
+	var out []interface{}
+
+	if dynamicVolumeSize != nil {
+		result := make(map[string]interface{})
+
+		if dynamicVolumeSize.BaseSize != nil {
+			result[string(BaseSize)] = spotinst.IntValue(dynamicVolumeSize.BaseSize)
+		}
+
+		if dynamicVolumeSize.Resource != nil {
+			result[string(Resource)] = spotinst.StringValue(dynamicVolumeSize.Resource)
+		}
+
+		if dynamicVolumeSize.SizePerResourceUnit != nil {
+			result[string(SizePerResourceUnit)] = spotinst.IntValue(dynamicVolumeSize.SizePerResourceUnit)
+		}
+
+		if len(result) > 0 {
+			out = append(out, result)
+		}
+	}
+	return out
 }
 
 func flattenLinuxOSConfig(linuxConfig *azure_np.LinuxOSConfig) []interface{} {

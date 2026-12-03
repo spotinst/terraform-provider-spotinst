@@ -595,6 +595,78 @@ resource "` + string(commons.OceanAKSNPVirtualNodeGroupResourceName) + `" "%v" {
 
 // endregion
 
+// region OceanAKSNPVirtualNodeGroup: DynamicVolumeSize
+func TestAccSpotinstOceanAKSNPVirtualNodeGroup_DynamicVolumeSize(t *testing.T) {
+	vngResourceName := "test-aks-vng"
+	resourceName := createOceanAKSNPVirtualNodeGroupResource(vngResourceName)
+
+	var virtualNodeGroup azure_np.VirtualNodeGroup
+	resource.Test(t, resource.TestCase{
+		PreCheck:     func() { testAccPreCheck(t, "azure") },
+		Providers:    TestAccProviders,
+		CheckDestroy: testOceanAKSNPVirtualNodeGroupDestroy,
+
+		Steps: []resource.TestStep{
+			{
+				Config: createOceanAKSNPVirtualNodeGroupTerraform(&AKSNPVirtualNodeGroupConfigMetadata{vngResourceName: vngResourceName, updateBaselineFields: true}, testDynamicVolumeSizeOceanAKSNPVirtualNodeGroup_Create),
+				Check: resource.ComposeTestCheckFunc(
+					testCheckOceanAKSNPVirtualNodeGroupExists(&virtualNodeGroup, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.base_size", "50"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.resource", "CPU"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.size_per_resource_unit", "1"),
+				),
+			},
+			{
+				Config: createOceanAKSNPVirtualNodeGroupTerraform(&AKSNPVirtualNodeGroupConfigMetadata{vngResourceName: vngResourceName, updateBaselineFields: true}, testDynamicVolumeSizeOceanAKSNPVirtualNodeGroup_Update),
+				Check: resource.ComposeTestCheckFunc(
+					testCheckOceanAKSNPVirtualNodeGroupExists(&virtualNodeGroup, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.base_size", "70"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.resource", "CPU"),
+					resource.TestCheckResourceAttr(resourceName, "dynamic_volume_size.0.size_per_resource_unit", "2"),
+				),
+			},
+		},
+	})
+}
+
+const testDynamicVolumeSizeOceanAKSNPVirtualNodeGroup_Create = `
+resource "` + string(commons.OceanAKSNPVirtualNodeGroupResourceName) + `" "%v" {
+  provider = "%v"  
+
+  name  = "testVng"
+
+  ocean_id = "o-751eaa33"
+
+  dynamic_volume_size {
+    base_size              = 50
+    resource               = "CPU"
+    size_per_resource_unit = 1
+  }
+
+}
+`
+
+const testDynamicVolumeSizeOceanAKSNPVirtualNodeGroup_Update = `
+resource "` + string(commons.OceanAKSNPVirtualNodeGroupResourceName) + `" "%v" {
+  provider = "%v"  
+
+  name  = "testVng"
+
+  ocean_id = "o-751eaa33"
+
+  dynamic_volume_size {
+    base_size              = 70
+    resource               = "CPU"
+    size_per_resource_unit = 2
+  }
+
+}
+`
+
+// endregion
+
 // region OceanAKSNPVirtualNodeGroup: Taints
 func TestAccSpotinstOceanAKSNPVirtualNodeGroup_Taints(t *testing.T) {
 	vngResourceName := "test-aks-vng"
