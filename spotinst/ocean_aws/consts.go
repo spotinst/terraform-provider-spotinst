@@ -33,6 +33,7 @@ const (
 	LaunchSpecIDs             commons.FieldName = "launch_spec_ids"
 	BatchMinHealthyPercentage commons.FieldName = "batch_min_healthy_percentage"
 	RespectPDB                commons.FieldName = "respect_pdb"
+	ReportPartialCompletion   commons.FieldName = "report_partial_completion"
 )
 
 const (
