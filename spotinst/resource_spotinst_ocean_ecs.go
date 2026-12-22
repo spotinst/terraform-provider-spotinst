@@ -314,6 +314,10 @@ func expandECSOceanRollConfig(data interface{}, clusterID *string) (*aws.ECSRoll
 		if v, ok := m[string(ocean_aws.BatchMinHealthyPercentage)].(int); ok && v > 0 {
 			i.Roll.BatchMinHealthyPercentage = spotinst.Int(v)
 		}
+
+		if v, ok := m[string(ocean_ecs.ReportPartialCompletion)].(bool); ok {
+			i.Roll.ReportPartialCompletion = spotinst.Bool(v)
+		}
 	}
 	return i, nil
 }

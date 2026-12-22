@@ -1,5 +1,10 @@
 ## Unreleased
 
+## 1.245.0 (December, 23 2026)
+ENHANCEMENTS:
+* resource/spotinst_ocean_aws: Added support for `report_partial_completion` field.
+* resource/spotinst_ocean_ecs: Added support for `report_partial_completion` field.
+
 ## 1.244.0 (December, 3 2026)
 ENHANCEMENTS:
 * resource/spotinst_ocean_aks_np: Added support for `dynamic_volume_size` object.

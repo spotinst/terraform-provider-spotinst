@@ -19,6 +19,7 @@ const (
 	RollConfig                commons.FieldName = "roll_config"
 	BatchSizePercentage       commons.FieldName = "batch_size_percentage"
 	BatchMinHealthyPercentage commons.FieldName = "batch_min_healthy_percentage"
+	ReportPartialCompletion   commons.FieldName = "report_partial_completion"
 	Tags                      commons.FieldName = "tags"
 	TagKey                    TagField          = "key"
 	TagValue                  TagField          = "value"

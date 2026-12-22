@@ -314,6 +314,11 @@ func Setup(fieldsMap map[commons.FieldName]*commons.GenericField) {
 									Type:     schema.TypeInt,
 									Optional: true,
 								},
+								string(ReportPartialCompletion): {
+									Type:     schema.TypeBool,
+									Optional: true,
+									Default:  false,
+								},
 							},
 						},
 					},

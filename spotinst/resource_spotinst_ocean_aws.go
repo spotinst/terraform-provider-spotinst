@@ -529,6 +529,10 @@ func expandOceanAWSClusterRollConfig(data interface{}, clusterID string) (*aws.R
 		if v, ok := m[string(ocean_aws.RespectPDB)].(bool); ok {
 			spec.RespectPDB = spotinst.Bool(v)
 		}
+
+		if v, ok := m[string(ocean_aws.ReportPartialCompletion)].(bool); ok {
+			spec.ReportPartialCompletion = spotinst.Bool(v)
+		}
 	}
 
 	return spec, nil
